@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Control de Gastos — Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body class="light">
+  <div id="app" class="container">
+    <aside class="sidebar">
+      <div class="brand">FinTrack</div>
+      <nav class="nav">
+        <button class="nav-item active" data-section="dashboard">Dashboard</button>
+        <button class="nav-item" data-section="movements">Movimientos</button>
+        <button class="nav-item" data-section="reports">Reportes</button>
+        <button class="nav-item" data-section="settings">Ajustes</button>
+      </nav>
+      <div class="theme-toggle">
+        <label class="switch">
+          <input id="themeSwitch" type="checkbox">
+          <span class="slider"></span>
+        </label>
+        <small>Modo oscuro</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="search">
+          <input id="searchInput" placeholder="Buscar movimientos, categorías, notas...">
+        </div>
+        <div class="profile">
+          <div class="user">Usuario demo</div>
+        </div>
+      </header>
+
+      <div class="hero-balance fade-in">
+        <div class="left">
+          <div class="muted">Balance disponible</div>
+          <div class="big" id="heroBalance">$0</div>
+        </div>
+        <div class="right muted">Revisa tu actividad y ajusta tu presupuesto</div>
+      </div>
+
+      <section id="dashboard" class="section active">
+        <div class="cards">
+          <div class="card">
+            <div class="card-title">Ingresos</div>
+            <div id="totalIncome" class="card-value">$0</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Gastos</div>
+            <div id="totalExpenses" class="card-value">$0</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Balance</div>
+            <div id="balance" class="card-value">$0</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Presupuesto mensual</div>
+            <div id="budget" class="card-value">—</div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Distribución por categorías</h3>
+              <div class="panel-actions">
+                <button id="exportPdf">Exportar PDF</button>
+                <button id="exportCsv">Exportar CSV</button>
+              </div>
+            </div>
+            <canvas id="pieChart"></canvas>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Evolución mensual</h3>
+            </div>
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+
+        <div class="panel full">
+          <div class="panel-header">
+            <h3>Últimos movimientos</h3>
+            <button id="newTxBtn" class="primary">Nuevo movimiento</button>
+          </div>
+          <div id="movementsList" class="movements"></div>
+        </div>
+      </section>
+
+      <section id="movements" class="section">
+        <div class="panel full">
+          <div class="panel-header">
+            <h3>Movimientos</h3>
+            <div class="filters">
+              <select id="filterType">
+                <option value="all">Todos</option>
+                <option value="income">Ingreso</option>
+                <option value="expense">Gasto</option>
+              </select>
+              <select id="filterCategory">
+                <option value="all">Todas las categorías</option>
+              </select>
+              <input type="date" id="filterDateFrom">
+              <input type="date" id="filterDateTo">
+              <button id="applyFilters">Aplicar</button>
+              <button id="clearFilters">Limpiar</button>
+            </div>
+          </div>
+
+          <div id="allMovements" class="movements"></div>
+        </div>
+      </section>
+
+      <section id="reports" class="section">
+        <div class="panel full">
+          <h3>Reportes y metas</h3>
+          <p>Herramientas para metas de ahorro y alertas de gastos altos (mock).</p>
+        </div>
+      </section>
+
+      <section id="settings" class="section">
+        <div class="panel full">
+          <h3>Ajustes</h3>
+          <div class="setting-row">
+            <label>Saldo inicial</label>
+            <input id="initialBalanceInput" type="number" placeholder="0">
+            <button id="saveInitialBalance">Guardar</button>
+          </div>
+          <div class="setting-row">
+            <label>Presupuesto mensual</label>
+            <input id="budgetInput" type="number" placeholder="0">
+            <button id="saveBudget">Guardar</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal for create/edit -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <h3 id="modalTitle">Nuevo movimiento</h3>
+      <form id="txForm">
+        <div class="form-row">
+          <label>Tipo</label>
+          <select id="txType">
+            <option value="expense">Gasto</option>
+            <option value="income">Ingreso</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Categoría</label>
+          <select id="txCategory"></select>
+        </div>
+        <div class="form-row">
+          <label>Monto</label>
+          <input id="txAmount" type="number" step="0.01" required>
+        </div>
+        <div class="form-row">
+          <label>Título</label>
+          <input id="txTitle" type="text" placeholder="Ej: Cena, Sueldo, Transporte" required>
+        </div>
+        <div class="form-row">
+          <label>Nota (opcional)</label>
+          <input id="txNote" type="text">
+        </div>
+        <div class="form-row">
+          <label>Fecha</label>
+          <input id="txDate" type="datetime-local">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary">Guardar</button>
+          <button type="button" id="cancelModal">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <button class="fab" id="fab">+</button>
+
+  <script src="app.js"></script>
+</body>
+</html>

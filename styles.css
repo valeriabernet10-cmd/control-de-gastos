@@ -1,0 +1,124 @@
+/* Global styles */
+:root{
+  --bg:#eef2ff;
+  --bg-gradient: linear-gradient(180deg,#eef2ff 0%, #f8f7ff 100%);
+  --panel:#ffffff;
+  --muted:#6b7280;
+  --text:#0f172a;
+  --accent:#7c5cff; /* morado */
+  --accent-2:#06b6d4; /* azul */
+  --accent-3:#10b981; /* verde */
+  --success:#10b981; /* verde */
+  --danger:#ef4444;
+  --glass: rgba(255,255,255,0.65);
+}
+
+body.dark{
+  --bg:#071021;
+  --panel:#071029;
+  --muted:#9aa4b2;
+  --text:#e6eef8;
+  --accent:#9b82ff;
+  --accent-2:#58d6ea;
+  --success:#34d399;
+  --danger:#fb7185;
+  --glass: rgba(255,255,255,0.03);
+}
+
+*{box-sizing:border-box}
+html,body,#app{height:100%}
+body{font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);margin:0}
+.container{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{width:260px;background:linear-gradient(180deg,var(--panel),rgba(0,0,0,0.02));padding:20px;display:flex;flex-direction:column;gap:24px;border-right:1px solid rgba(0,0,0,0.04)}
+.brand{font-weight:800;font-size:22px;letter-spacing:0.2px}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav-item{background:transparent;border:0;padding:10px 12px;text-align:left;border-radius:8px;color:var(--muted);cursor:pointer}
+.nav-item.active{background:var(--accent);color:#fff}
+.theme-toggle{margin-top:auto;display:flex;align-items:center;gap:10px}
+.switch{position:relative;display:inline-block;width:44px;height:24px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#ccc;transition:.2s;border-radius:24px}
+.slider:before{position:absolute;content:'';height:18px;width:18px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}
+.switch input:checked + .slider{background:var(--accent)}
+.switch input:checked + .slider:before{transform:translateX(20px)}
+
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;padding:20px;gap:18px}
+.topbar{display:flex;justify-content:space-between;align-items:center}
+.search input{padding:10px 12px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);background:var(--panel);min-width:200px}
+.profile{display:flex;align-items:center;gap:12px}
+
+.topbar .search input{width:340px;max-width:40vw}
+
+.cards{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.card{background:var(--panel);padding:18px;border-radius:14px;min-width:150px;box-shadow:0 10px 30px rgba(10,12,30,0.06);transition:transform .18s,box-shadow .18s}
+.card-title{font-size:13px;color:var(--muted)}
+.card-value{font-size:20px;font-weight:700;margin-top:6px}
+
+.card.balance{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{background:var(--panel);padding:16px;border-radius:12px;box-shadow:0 8px 26px rgba(10,12,30,0.04)}
+.panel.full{grid-column:1 / -1}
+.panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.panel-actions{display:flex;gap:8px}
+button{padding:8px 12px;border-radius:10px;border:0;background:transparent;cursor:pointer}
+button.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 8px 24px rgba(99,102,241,0.12)}
+button:active{transform:translateY(1px)}
+
+.movements{display:flex;flex-direction:column;gap:8px}
+.movement{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;background:linear-gradient(180deg,var(--glass),transparent);border:1px solid rgba(0,0,0,0.03)}
+.movement .left{display:flex;gap:12px;align-items:center}
+.movement .category{padding:8px 10px;border-radius:10px;font-size:13px;color:#fff;min-width:86px;text-align:center}
+.movement .category[data-cat="Comida"]{background:linear-gradient(90deg,#7c5cff,#a77bff)}
+.movement .category[data-cat="Transporte"]{background:linear-gradient(90deg,#06b6d4,#60e0ff)}
+.movement .category[data-cat="Vivienda"]{background:linear-gradient(90deg,#10b981,#6be6a9)}
+.movement .category[data-cat="Salud"]{background:linear-gradient(90deg,#f97316,#ffb86b)}
+.movement .category[data-cat="Entretenimiento"]{background:linear-gradient(90deg,#ef4444,#ff7b96)}
+.movement .category[data-cat="Educación"]{background:linear-gradient(90deg,#f59e0b,#ffd27a)}
+.movement .category[data-cat="Otros"]{background:linear-gradient(90deg,#8b5cf6,#c4a3ff)}
+.movement .amount{font-weight:700}
+.movement .amount.expense{color:var(--danger)}
+.movement .amount.income{color:var(--success)}
+
+/* Modal */
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.4);z-index:40}
+.modal.hidden{display:none}
+.modal-content{background:var(--panel);padding:20px;border-radius:14px;width:520px;max-width:96%}
+.form-row{display:flex;flex-direction:column;margin-bottom:8px}
+.form-row input,.form-row select{padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:transparent}
+.form-actions{display:flex;gap:8px;justify-content:flex-end}
+
+/* Responsive */
+@media (max-width:900px){
+  .sidebar{display:none}
+  .container{flex-direction:column}
+  .grid{grid-template-columns:1fr}
+}
+
+/* Floating action button */
+.fab{position:fixed;right:22px;bottom:22px;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 12px 36px rgba(99,102,241,0.16);cursor:pointer;z-index:50;transition:transform .18s}
+.fab:hover{transform:translateY(-4px)}
+
+/* subtle entrance animations */
+.fade-in{animation:fadeIn .36s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* large hero balance */
+.hero-balance{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px;border-radius:14px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 20px 50px rgba(99,102,241,0.12)}
+.hero-balance .left{display:flex;flex-direction:column}
+.hero-balance .big{font-size:28px;font-weight:800}
+.hero-balance .muted{opacity:0.95}
+
+/* Small helper */
+.hidden{display:none}
+
+/* Tiny animations */
+.nav-item{transition:background .18s,color .18s}
+.card, .panel{transition:transform .14s,box-shadow .14s}
+.card:hover, .panel:hover{transform:translateY(-4px)}
+
+/* Accessibility: focus outlines */
+button:focus, input:focus, select:focus{outline:2px dashed var(--accent);outline-offset:3px}
